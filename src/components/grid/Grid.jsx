@@ -6,6 +6,7 @@ import React, {
   useState,
 } from "react";
 import { useNavigate } from "react-router-dom";
+import { ChevronRight } from "lucide-react";
 import { movieRowMetrics, useFitPerRow } from "../../hooks/useFitPerRow";
 import { useAlbumDeal } from "../../hooks/useAlbumDeal";
 import { useDeckGesture } from "../../hooks/useDeckGesture";
@@ -177,15 +178,13 @@ function Grid({
     <div className="movies-container">
       <div className="section-header">
         {showViewAll && (
-          <div className="view-all-container">
-            <button
-              className="view-all-button"
-              title="View All"
-              onClick={handleViewAll}
-            >
-              {title}
-            </button>
-          </div>
+          <button type="button" className="row-title" onClick={handleViewAll}>
+            <span className="row-title__text">{title}</span>
+            <span className="row-title__more">
+              <span>View all</span>
+              <ChevronRight size={15} aria-hidden="true" />
+            </span>
+          </button>
         )}
 
         {showPagination && (

@@ -14,10 +14,13 @@ import CultClassics from "../features/Home/sections/Movies/CultClassics";
 function MoviesPage() {
   return (
     <div className="home-movies-container">
-      <h1 className="text-3xl font-bold text-center mt-4">Movies</h1>
-      <p className="text-center text-gray-600 mb-4">
-        Explore a wide range of movies from different genres.
-      </p>
+      <header className="page-intro">
+        <span className="page-intro__eyebrow">Browse</span>
+        <h1 className="page-intro__title">Movies</h1>
+        <p className="page-intro__text">
+          Blockbusters, cult classics and everything between — pick a genre or dive into a row.
+        </p>
+      </header>
       <GenreGrid />
       <PopularMovies />
       <TrendingMovies />

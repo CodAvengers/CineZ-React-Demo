@@ -74,11 +74,17 @@ const AlbumStack = forwardRef(function AlbumStack(
             </div>
           );
         })}
-        {overflowCount > 0 && (
-          <span className="album-stack__badge" aria-hidden="true">
-            +{overflowCount}
+      </div>
+      <div className="album-stack__caption" aria-hidden="true">
+        <span className="album-stack__title">{front.title}</span>
+        <span className="album-stack__count">
+          <span className="album-stack__dots">
+            <i />
+            <i />
+            <i />
           </span>
-        )}
+          +{overflowCount + items.length - 1} up next
+        </span>
       </div>
     </div>
   );

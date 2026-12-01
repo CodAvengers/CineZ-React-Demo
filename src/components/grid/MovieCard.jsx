@@ -1,7 +1,9 @@
 import React, { forwardRef } from "react";
-import StarHalfIcon from "@mui/icons-material/StarHalf";
+import { Play, Star } from "lucide-react";
 import { usePosterImage } from "../../hooks/usePosterImage";
 import { getRatingClass } from "../../utils/grid";
+
+const TYPE_LABEL = { movie: "Movie", tv: "Series" };
 
 const MovieCard = forwardRef(function MovieCard({ item, onItemClick }, ref) {
   const {
@@ -16,11 +18,23 @@ const MovieCard = forwardRef(function MovieCard({ item, onItemClick }, ref) {
     rating,
   } = usePosterImage(item);
 
+  const meta = [item.releaseYear, TYPE_LABEL[item.mediaType]].filter(Boolean);
+  const interactive = Boolean(onItemClick);
+
   return (
     <div
       ref={ref}
       className="movie-card"
+      role={interactive ? "link" : undefined}
+      tabIndex={interactive ? 0 : undefined}
+      aria-label={interactive ? titleText : undefined}
       onClick={() => onItemClick?.(item)}
+      onKeyDown={(event) => {
+        if (interactive && (event.key === "Enter" || event.key === " ")) {
+          event.preventDefault();
+          onItemClick(item);
+        }
+      }}
     >
       <div className="movie-poster">
         {!imageError && currentImage ? (
@@ -29,7 +43,7 @@ const MovieCard = forwardRef(function MovieCard({ item, onItemClick }, ref) {
             <img
               ref={imgRef}
               src={currentImage}
-              alt={titleText}
+              alt=""
               className={`media-fade${imageLoaded ? " is-loaded" : ""}`}
               onLoad={markLoaded}
               onError={handleImageError}
@@ -40,17 +54,27 @@ const MovieCard = forwardRef(function MovieCard({ item, onItemClick }, ref) {
         ) : (
           <div className="poster-placeholder">{initials}</div>
         )}
-      </div>
-      <div className="movie-info">
-        <div className="movie-title">{titleText}</div>
-        <div className="movie-meta">
-          {rating > 0 && (
-            <span className={`movie-rating ${getRatingClass(rating)}`}>
-              <StarHalfIcon style={{ fontSize: "14px" }} />
-              {rating.toFixed(1)}/10
-            </span>
-          )}
+
+        {rating > 0 && (
+          <span className={`movie-rating ${getRatingClass(rating)}`}>
+            <Star size={11} fill="currentColor" strokeWidth={0} />
+            {rating.toFixed(1)}
+          </span>
+        )}
+
+        <div className="movie-reveal" aria-hidden="true">
+          <span className="movie-reveal__play">
+            <Play size={16} fill="currentColor" strokeWidth={0} />
+          </span>
+          {item.overview && <p className="movie-reveal__overview">{item.overview}</p>}
         </div>
+      </div>
+
+      <div className="movie-info">
+        <div className="movie-title" title={titleText}>
+          {titleText}
+        </div>
+        {meta.length > 0 && <div className="movie-meta">{meta.join(" · ")}</div>}
       </div>
     </div>
   );
