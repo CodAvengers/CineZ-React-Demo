@@ -178,7 +178,7 @@
 
 .genre-tile__name {
   font-family: "Playfair Display", Georgia, "Times New Roman", serif;
-  font-size: clamp(1.05rem, 1.35vw, 1.4rem);
+  font-size: clamp(1rem, 1.2vw, 1.3rem);
   font-weight: 600;
   line-height: 1.1;
   color: #f8f2ea;
@@ -206,9 +206,9 @@
 /* Fanned hand of posters rising from the bottom-right corner */
 .genre-tile__fan {
   position: absolute;
-  right: 9%;
-  bottom: -16%;
-  height: 94%;
+  right: 6%;
+  bottom: -22%;
+  height: 88%;
   aspect-ratio: 2 / 3;
   z-index: 1;
 }
@@ -231,20 +231,20 @@
 }
 
 .genre-tile__card[data-fan="0"] {
-  --rot: 7deg;
-  --tx: 6%;
+  --rot: 6deg;
+  --tx: 8%;
 }
 
 .genre-tile__card[data-fan="1"] {
-  --rot: -6deg;
-  --tx: -24%;
+  --rot: -5deg;
+  --tx: -22%;
   --ty: 3%;
 }
 
 .genre-tile__card[data-fan="2"] {
-  --rot: -18deg;
-  --tx: -52%;
-  --ty: 8%;
+  --rot: -13deg;
+  --tx: -44%;
+  --ty: 7%;
 }
 
 .genre-tile__card img {
@@ -281,21 +281,21 @@
 }
 
 .genre-tile:hover .genre-tile__card[data-fan="0"] {
-  --rot: 10deg;
-  --tx: 14%;
+  --rot: 9deg;
+  --tx: 16%;
   --ty: -8%;
 }
 
 .genre-tile:hover .genre-tile__card[data-fan="1"] {
-  --rot: -8deg;
-  --tx: -34%;
+  --rot: -7deg;
+  --tx: -28%;
   --ty: -4%;
 }
 
 .genre-tile:hover .genre-tile__card[data-fan="2"] {
-  --rot: -24deg;
-  --tx: -78%;
-  --ty: 4%;
+  --rot: -17deg;
+  --tx: -56%;
+  --ty: 3%;
 }
 
 
