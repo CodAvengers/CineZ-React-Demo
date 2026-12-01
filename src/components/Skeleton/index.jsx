@@ -11,24 +11,6 @@ export function Skeleton({ className = "", style }) {
   );
 }
 
-export function BannerSkeleton() {
-  return (
-    <section className="banner-section banner-section--skeleton" aria-busy="true">
-      <div className="banner-slide">
-        <div className="skeleton skeleton--banner-image" />
-        <div className="banner-ui">
-          <div className="banner-content banner-content--skeleton">
-            <Skeleton className="skeleton--banner-title" />
-            <Skeleton className="skeleton--banner-line" />
-            <Skeleton className="skeleton--banner-line skeleton--banner-line-short" />
-            <Skeleton className="skeleton--banner-button" />
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 export function MovieCardSkeleton() {
   return (
     <div className="movie-card movie-card--skeleton" aria-hidden="true">

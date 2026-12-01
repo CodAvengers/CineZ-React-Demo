@@ -1,4 +1,4 @@
-import { TMDB_IMAGE_BASE_URL } from "./config";
+import { GENRE_MAP, TMDB_IMAGE_BASE_URL } from "./config";
 import { movieEmbedUrl } from "./playback";
 
 export function imageUrl(path, size = "w500") {
@@ -134,6 +134,14 @@ export function mapBannerItem(item, mediaType) {
     title: item.title || item.name,
     overview: item.overview || "",
     backdropUrl: imageUrl(item.backdrop_path, "original"),
+    stillUrl: imageUrl(item.backdrop_path, "w1280"),
+    posterUrl: imageUrl(item.poster_path, "w342"),
+    rating: item.vote_average ?? 0,
+    releaseYear: (item.release_date || item.first_air_date || "").substring(0, 4),
+    genres: (item.genre_ids || [])
+      .map((id) => GENRE_MAP[id])
+      .filter(Boolean)
+      .slice(0, 3),
     mediaType,
   };
 }
