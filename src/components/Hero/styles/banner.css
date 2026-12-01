@@ -82,6 +82,7 @@
     linear-gradient(
       0deg,
       rgb(var(--hero-bg)) 0%,
+      rgb(var(--hero-bg)) 3px,
       rgba(var(--hero-bg), 0.75) 16%,
       rgba(var(--hero-bg), 0) 46%
     ),
@@ -716,6 +717,7 @@
       linear-gradient(
         0deg,
         rgb(var(--hero-bg)) 0%,
+        rgb(var(--hero-bg)) 3px,
         rgba(var(--hero-bg), 0.85) 32%,
         rgba(var(--hero-bg), 0) 68%
       ),
