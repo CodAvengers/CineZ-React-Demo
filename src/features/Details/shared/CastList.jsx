@@ -6,7 +6,7 @@ const CastList = ({ cast, className }) => {
 
   return (
     <section className={`cast-list ${className || ""}`.trim()}>
-      <h2>Cast</h2>
+      <h2 className="watch-section-title">Cast</h2>
       <div className="cast-row" role="list">
         {cast.map((person, index) => (
           <article

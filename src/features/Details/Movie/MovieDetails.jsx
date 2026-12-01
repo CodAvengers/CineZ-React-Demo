@@ -3,14 +3,20 @@ import { useParams } from "react-router-dom";
 import { getMovieDetails } from "../../../api";
 import {
   CastList,
-  DetailsHero,
   DetailsPageSkeleton,
-  DetailsSection,
   DetailsShell,
-  EmbedPlayer,
+  ExpandableText,
+  FactList,
+  PlayerStage,
+  RelatedRow,
   ServerSwitcher,
+  WatchCard,
+  WatchHeader,
+  WatchLayout,
+  resizeTmdbImage,
   useMediaDetails,
   usePlaybackProvider,
+  useTheaterMode,
 } from "../shared";
 
 function formatRuntime(runtime) {
@@ -19,6 +25,10 @@ function formatRuntime(runtime) {
   const minutes = runtime % 60;
   if (hours <= 0) return `${minutes}m`;
   return `${hours}h ${minutes}m`;
+}
+
+function formatMoney(value) {
+  return value > 0 ? `$${value.toLocaleString()}` : null;
 }
 
 const MovieDetails = () => {
@@ -33,97 +43,79 @@ const MovieDetails = () => {
     mediaType: "movie",
     id,
   });
+  const [theater, toggleTheater] = useTheaterMode();
 
   if (loading) return <DetailsPageSkeleton />;
-  if (error) {
+  if (error || !movie) {
     return (
       <DetailsShell>
-        <div className="details-status details-status--error">Error: {error}</div>
-      </DetailsShell>
-    );
-  }
-  if (!movie) {
-    return (
-      <DetailsShell>
-        <div className="details-status details-status--error">Movie not found</div>
+        <div className="details-status details-status--error">
+          {error ? `Error: ${error}` : "Movie not found"}
+        </div>
       </DetailsShell>
     );
   }
 
-  const extras = [];
-  if (movie.status) {
-    extras.push({ label: "Status", value: movie.status });
-  }
-  if (movie.originalLanguage) {
-    extras.push({ label: "Language", value: movie.originalLanguage });
-  }
-  if (movie.voteCount) {
-    extras.push({
-      label: "Votes",
-      value: movie.voteCount.toLocaleString(),
-    });
-  }
-  if (movie.productionCompanies) {
-    extras.push({ label: "Studio", value: movie.productionCompanies });
-  }
-  if (movie.budget > 0) {
-    extras.push({ label: "Budget", value: `$${movie.budget.toLocaleString()}` });
-  }
-  if (movie.revenue > 0) {
-    extras.push({
-      label: "Revenue",
-      value: `$${movie.revenue.toLocaleString()}`,
-    });
-  }
+  const year = movie.releaseDate?.split("-")[0];
+  const runtime = formatRuntime(movie.runtime);
+  const genres = movie.genres ? movie.genres.split(", ") : [];
+
   return (
-    <DetailsShell backdropUrl={movie.backdropUrl} backdropAlt={movie.title}>
-      <DetailsHero
-        title={movie.title}
-        meta={[
-          movie.releaseDate?.split("-")[0],
-          formatRuntime(movie.runtime),
-          movie.genres,
-        ]}
-        rating={movie.rating}
-        credit={
-          movie.director ? (
-            <>
-              <strong>Director</strong> {movie.director}
-            </>
-          ) : null
+    <DetailsShell backdropUrl={movie.backdropUrl}>
+      <WatchLayout
+        theater={theater}
+        player={
+          <PlayerStage
+            src={embedUrl}
+            frameKey={`${providerId}-${id}`}
+            title={`${movie.title} Player`}
+            ambientUrl={resizeTmdbImage(movie.backdropUrl, "w300")}
+            nowPlaying={movie.title}
+            subtitle={[year, runtime].filter(Boolean).join(" · ")}
+            theater={theater}
+            onToggleTheater={toggleTheater}
+          />
+        }
+        info={
+          <>
+            <WatchHeader
+              kind="Movie"
+              title={movie.title}
+              posterUrl={movie.posterUrl}
+              meta={[year, runtime]}
+              rating={movie.rating}
+              genres={genres}
+              tagline={movie.tagline}
+            />
+            <WatchCard title="Overview">
+              <ExpandableText text={movie.overview || "No overview available."} />
+            </WatchCard>
+            <ServerSwitcher
+              providers={providers}
+              value={providerId}
+              onChange={setProviderId}
+            />
+            <FactList
+              items={[
+                { label: "Director", value: movie.director },
+                { label: "Released", value: movie.releaseDate },
+                { label: "Status", value: movie.status },
+                { label: "Language", value: movie.originalLanguage },
+                { label: "Votes", value: movie.voteCount?.toLocaleString() },
+                { label: "Studio", value: movie.productionCompanies },
+                { label: "Budget", value: formatMoney(movie.budget) },
+                { label: "Revenue", value: formatMoney(movie.revenue) },
+              ]}
+            />
+          </>
+        }
+        below={
+          <>
+            <CastList cast={cast} />
+            <RelatedRow mediaType="movie" id={id} />
+          </>
         }
       />
-
-      <div className="details-player-wrap">
-        <ServerSwitcher
-          providers={providers}
-          value={providerId}
-          onChange={setProviderId}
-        />
-        <EmbedPlayer
-          src={embedUrl}
-          frameKey={`${providerId}-${id}`}
-          title={`${movie.title} Player`}
-        />
-      </div>
-
-      {movie.tagline && <p className="details-tagline">"{movie.tagline}"</p>}
-      <DetailsSection title="Overview">
-        <p>{movie.overview || "No overview available."}</p>
-      </DetailsSection>
-
-      <CastList cast={cast} />
-
-      {extras.length > 0 && (
-        <ul className="details-extras">
-          {extras.map((item) => (
-            <li key={item.label}>
-              <strong>{item.label}</strong>
-              {item.value}
-            </li>
-          ))}
-        </ul>
-      )}
     </DetailsShell>
   );
 };

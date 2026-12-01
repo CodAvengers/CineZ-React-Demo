@@ -114,6 +114,9 @@ export function mapEpisode(episode) {
     name: episode.name,
     overview: episode.overview || "",
     stillUrl: imageUrl(episode.still_path, "w400"),
+    runtime: episode.runtime || null,
+    airDate: episode.air_date || null,
+    rating: episode.vote_average ?? 0,
   };
 }
 

@@ -51,6 +51,7 @@ export {
 } from "./tv";
 export { searchMulti, getTrendingThisWeek, getHomeBanners } from "./search";
 export { getTrailerKey, getFeaturedTrailers } from "./trailers";
+export { getRecommendations } from "./related";
 export {
   getCatalogSection,
   getCatalogSectionTitle,
