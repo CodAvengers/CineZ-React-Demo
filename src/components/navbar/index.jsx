@@ -1,250 +1,225 @@
-import React, { useState } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
-import {
-  RiCloseLine,
-  RiSearchLine,
-  RiMenuLine,
-} from "react-icons/ri";
+import React, { useEffect, useRef, useState } from "react";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { Menu, Search, X } from "lucide-react";
 import "./styles/navbar.css";
 import logo from "../../assets/CineZ.svg";
-import { searchMulti } from "../../api";
+
+const LINKS = [
+  { to: "/", label: "Home", end: true },
+  { to: "/movies", label: "Movies" },
+  { to: "/tv-shows", label: "Series" },
+];
+
+const SEARCH_PATH = "/search";
+const TYPE_DEBOUNCE_MS = 300;
+
+function searchUrl(query) {
+  const trimmed = query.trim();
+  return trimmed
+    ? `${SEARCH_PATH}?query=${encodeURIComponent(trimmed)}`
+    : SEARCH_PATH;
+}
+
+function isTypingTarget(el) {
+  return (
+    el &&
+    (el.tagName === "INPUT" ||
+      el.tagName === "TEXTAREA" ||
+      el.tagName === "SELECT" ||
+      el.isContentEditable)
+  );
+}
 
 const Navbar = () => {
   const navigate = useNavigate();
-  const [showMenu, setShowMenu] = useState(false);
-  const [showSearch, setShowSearch] = useState(false);
-  const [showLogin, setShowLogin] = useState(false);
+  const location = useLocation();
+  const inputRef = useRef(null);
+  const debounceRef = useRef(0);
   const [query, setQuery] = useState("");
-  const [results, setResults] = useState([]);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
-  const toggleMenu = () => {
-    setShowMenu(!showMenu);
-  };
+  const onSearchPage = location.pathname === SEARCH_PATH;
 
-  const toggleSearch = () => {
-    setShowSearch(!showSearch);
-    if (showMenu) setShowMenu(false);
-    if (showLogin) setShowLogin(false);
-  };
-
-  const toggleLogin = () => {
-    setShowLogin(!showLogin);
-    if (showMenu) setShowMenu(false);
-    if (showSearch) setShowSearch(false);
-  };
-
-  const handleSearchChange = (e) => {
-    const input = e.target.value;
-    setQuery(input);
-
-    if (input.length > 1) {
-      searchMulti({ query: input, limit: 5 })
-        .then((data) => {
-          setResults(data.items);
-        })
-        .catch((err) => {
-          console.error("Search error:", err);
-        });
-    } else {
-      setResults([]);
-    }
-  };
-  
-  const handleSearchSubmit = (e) => {
-    e.preventDefault();
-    if (query.trim()) {
-      navigate(`/search?query=${encodeURIComponent(query)}`);
-      setShowSearch(false);
+  useEffect(() => {
+    if (!onSearchPage) {
       setQuery("");
-      setResults([]);
+      return;
     }
+    // While the user is typing, the input is the source of truth for the URL.
+    if (document.activeElement === inputRef.current) return;
+    setQuery(new URLSearchParams(location.search).get("query") || "");
+  }, [onSearchPage, location.search]);
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (event) => {
+      if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey)
+        return;
+      if (isTypingTarget(document.activeElement)) return;
+      event.preventDefault();
+      inputRef.current?.focus();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  useEffect(() => () => window.clearTimeout(debounceRef.current), []);
+
+  useEffect(() => {
+    document.body.style.overflow = menuOpen ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [menuOpen]);
+
+  const goToSearch = (value, { replace = onSearchPage } = {}) => {
+    window.clearTimeout(debounceRef.current);
+    navigate(searchUrl(value), { replace });
+  };
+
+  const handleFocus = () => {
+    if (!onSearchPage) goToSearch(query, { replace: false });
+  };
+
+  const handleChange = (event) => {
+    const value = event.target.value;
+    setQuery(value);
+    window.clearTimeout(debounceRef.current);
+    debounceRef.current = window.setTimeout(
+      () => navigate(searchUrl(value), { replace: true }),
+      TYPE_DEBOUNCE_MS,
+    );
+  };
+
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    goToSearch(query);
+  };
+
+  const handleKeyDown = (event) => {
+    if (event.key !== "Escape") return;
+    if (query) {
+      setQuery("");
+      goToSearch("");
+    } else {
+      inputRef.current?.blur();
+    }
+  };
+
+  const clearSearch = () => {
+    setQuery("");
+    goToSearch("");
+    inputRef.current?.focus();
   };
 
   return (
-    <header className="header" id="header">
-      <nav className="nav">
-        <Link to="/" className="nav__logo">
-          <img src={logo} alt="Cinez logo" />
-        </Link>
+    <>
+      <header
+        className={`site-header${scrolled || menuOpen ? " is-scrolled" : ""}`}
+      >
+        <nav className="site-nav" aria-label="Main">
+          <Link to="/" className="site-nav__logo" aria-label="CineZ home">
+            <img src={logo} alt="CineZ" />
+          </Link>
 
-        <div
-          className={`nav__menu ${showMenu ? "show-menu" : ""}`}
-          id="nav-menu"
-        >
-          <ul className="nav__list">
-            <li className="nav__item">
-              <NavLink
-                to="/"
-                className="nav__link"
-                onClick={() => setShowMenu(false)}
-              >
-                Home
-              </NavLink>
-            </li>
-
-            <li className="nav__item">
-              <NavLink
-                to="/movies"
-                className="nav__link"
-                onClick={() => setShowMenu(false)}
-              >
-                Movies
-              </NavLink>
-            </li>
-
-            <li className="nav__item">
-              <NavLink 
-                to="/tv-shows"
-                className="nav__link"
-                onClick={() => setShowMenu(false)}
-              >
-                Series
-              </NavLink>
-            </li>
-
-            {/* <li className="nav__item">
-              <NavLink
-                to="/favorites"
-                className="nav__link"
-                onClick={() => setShowMenu(false)}
-              >
-                Favorites
-              </NavLink>
-            </li>
-
-            <li className="nav__item">
-              <NavLink
-                to="/about"
-                className="nav__link"
-                onClick={() => setShowMenu(false)}
-              >
-                About
-              </NavLink>
-            </li> */}
+          <ul className="site-nav__links">
+            {LINKS.map((link) => (
+              <li key={link.to}>
+                <NavLink to={link.to} end={link.end} className="site-nav__link">
+                  {link.label}
+                </NavLink>
+              </li>
+            ))}
           </ul>
 
-          {/* Close button */}
-          <div className="nav__close" id="nav-close" onClick={toggleMenu}>
-            <RiCloseLine />
-          </div>
-        </div>
-
-        <div className="nav__actions">
-          {/* Search button */}
-          <RiSearchLine
-            className="nav__search"
-            id="search-btn"
-            onClick={toggleSearch}
-          />
-
-          {/* Login button */}
-          {/* <RiUserLine
-            className="nav__login"
-            id="login-btn"
-            onClick={toggleLogin}
-          /> */}
-
-          {/* Toggle button */}
-          <div className="nav__toggle" id="nav-toggle" onClick={toggleMenu}>
-            <RiMenuLine />
-          </div>
-        </div>
-
-        {/* Search Form */}
-        <div className={`search ${showSearch ? "show-search" : ""}`}>
-          <form className="search__form" onSubmit={handleSearchSubmit}>
-            <RiSearchLine className="search__icon" />
+          <form
+            className={`site-search${onSearchPage ? " is-active" : ""}`}
+            role="search"
+            onSubmit={handleSubmit}
+          >
+            <Search
+              className="site-search__icon"
+              size={17}
+              aria-hidden="true"
+            />
             <input
+              ref={inputRef}
               type="search"
-              placeholder="Search for movies, TV shows..."
-              className="search__input"
+              className="site-search__input"
+              placeholder="Search movies & series"
+              aria-label="Search movies and series"
+              autoComplete="off"
+              enterKeyHint="search"
               value={query}
-              onChange={handleSearchChange}
+              onFocus={handleFocus}
+              onChange={handleChange}
+              onKeyDown={handleKeyDown}
             />
-            <RiCloseLine
-              className="search__close"
-              id="search-close"
-              onClick={() => {
-                toggleSearch();
-                setQuery("");
-                setResults([]);
-              }}
-            />
+            {query ? (
+              <button
+                type="button"
+                className="site-search__clear"
+                onClick={clearSearch}
+                aria-label="Clear search"
+              >
+                <X size={15} />
+              </button>
+            ) : (
+              <kbd className="site-search__kbd" aria-hidden="true">
+                /
+              </kbd>
+            )}
           </form>
 
-          {/* Search dropdown suggestions */}
-          {results.length > 0 && (
-            <div className="search-results-dropdown">
-              {results.map((item) => (
-                <Link
-                  key={`${item.mediaType}-${item.id}`}
-                  to={`/${item.mediaType}/${item.id}`}
-                  className="search-result-item"
-                  onClick={() => {
-                    setShowSearch(false);
-                    setQuery("");
-                    setResults([]);
-                  }}
-                >
-                  {item.title}
-                </Link>
-              ))}
-            </div>
-          )}
-        </div>
+          <button
+            type="button"
+            className="site-nav__toggle"
+            onClick={() => setMenuOpen((open) => !open)}
+            aria-expanded={menuOpen}
+            aria-controls="site-drawer"
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+          >
+            {menuOpen ? <X size={22} /> : <Menu size={22} />}
+          </button>
+        </nav>
+      </header>
 
-        {/* Login Form */}
-        <div className={`login ${showLogin ? "show-login" : ""}`}>
-          <form className="login__form">
-            <h2 className="login__title">Login</h2>
-
-            <div className="login__group">
-              <div>
-                <label htmlFor="email" className="login__label">
-                  Email
-                </label>
-                <input
-                  type="email"
-                  placeholder="Enter your email"
-                  className="login__input"
-                  id="email"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="password" className="login__label">
-                  Password
-                </label>
-                <input
-                  type="password"
-                  placeholder="Enter your password"
-                  className="login__input"
-                  id="password"
-                />
-              </div>
-            </div>
-
-            <div>
-              <p className="login__signup">
-                Don't have an account? <a href="#">Sign up</a>
-              </p>
-              <a href="#" className="login__forgot">
-                Forgot password?
-              </a>
-            </div>
-
-            <button type="submit" className="login__button">
-              Login
-            </button>
-            <RiCloseLine
-              className="login__close"
-              id="login-close"
-              onClick={toggleLogin}
-            />
-          </form>
-        </div>
-      </nav>
-    </header>
+      <div
+        className={`site-drawer__backdrop${menuOpen ? " is-open" : ""}`}
+        onClick={() => setMenuOpen(false)}
+        aria-hidden="true"
+      />
+      <div
+        id="site-drawer"
+        className={`site-drawer${menuOpen ? " is-open" : ""}`}
+        inert={!menuOpen}
+      >
+        <ul>
+          {LINKS.map((link, index) => (
+            <li key={link.to} style={{ "--i": index }}>
+              <NavLink
+                to={link.to}
+                end={link.end}
+                className="site-drawer__link"
+              >
+                {link.label}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </>
   );
 };
 
