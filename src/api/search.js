@@ -20,6 +20,7 @@ export async function searchMulti({ query, page = 1, limit } = {}) {
   return {
     items,
     totalPages: data.total_pages || 1,
+    totalResults: data.total_results ?? items.length,
     page: data.page || 1,
   };
 }
