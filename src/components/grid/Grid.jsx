@@ -1,10 +1,13 @@
 import React, {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
+import { flushSync } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
 import { movieRowMetrics, useFitPerRow } from "../../hooks/useFitPerRow";
@@ -18,6 +21,44 @@ import AlbumStack from "./AlbumStack";
 import DealFlyer from "./DealFlyer";
 import GridPagination from "./GridPagination";
 import MovieCard from "./MovieCard";
+
+const PREVIEW_DWELL_MS = 850;
+const PREVIEW_SPAN = 3;
+const PREVIEW_MIN_COLUMNS = 4;
+const PREVIEW_GAP_PX = 20;
+const PREVIEW_QUERY = "(min-width: 1024px)";
+
+function subscribePreviewQuery(callback) {
+  const media = window.matchMedia(PREVIEW_QUERY);
+  media.addEventListener("change", callback);
+  return () => media.removeEventListener("change", callback);
+}
+
+function usePreviewCapable() {
+  return useSyncExternalStore(
+    subscribePreviewQuery,
+    () => window.matchMedia(PREVIEW_QUERY).matches,
+    () => false
+  );
+}
+
+function useElementWidth(ref) {
+  const [width, setWidth] = useState(0);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const measure = () => setWidth(el.clientWidth);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [ref]);
+  return width;
+}
+
+function isTrailerFullscreen() {
+  return Boolean(document.fullscreenElement || document.querySelector(".trailer-lightbox"));
+}
 
 function Grid({
   data = [],
@@ -36,6 +77,12 @@ function Grid({
   const navigate = useNavigate();
   const measureRef = useRef(null);
   const itemsPerRow = useFitPerRow(measureRef, movieRowMetrics);
+  const rowWidth = useElementWidth(measureRef);
+  const previewCapable = usePreviewCapable();
+  const [previewId, setPreviewId] = useState(null);
+  const [instantLayout, setInstantLayout] = useState(false);
+  const dwellTimerRef = useRef(0);
+  const leaveTimerRef = useRef(0);
 
   const [deck, setDeck] = useState(() => data);
   const [handIndex, setHandIndex] = useState(0);
@@ -55,6 +102,7 @@ function Grid({
     setHandIndex(0);
     setDealFlights(null);
     setDealPhase(null);
+    setPreviewId(null);
   }, [data]);
 
   const slots = useMemo(() => {
@@ -124,6 +172,76 @@ function Grid({
 
   useEffect(() => () => clearDealTimer(), [clearDealTimer]);
 
+  useEffect(
+    () => () => {
+      window.clearTimeout(dwellTimerRef.current);
+      window.clearTimeout(leaveTimerRef.current);
+    },
+    []
+  );
+
+  const showSkeleton = loading && deck.length === 0;
+  const columns = gridItemCount;
+  const canPreview =
+    singleRow &&
+    previewCapable &&
+    !showSkeleton &&
+    rowWidth > 0 &&
+    columns >= PREVIEW_MIN_COLUMNS;
+  const previewIndex =
+    canPreview && previewId != null && !isDealing && !animating
+      ? fullCards.findIndex((card) => card.id === previewId)
+      : -1;
+
+  const collapsePreviewNow = useCallback(() => {
+    window.clearTimeout(dwellTimerRef.current);
+    window.clearTimeout(leaveTimerRef.current);
+    if (previewId == null) return;
+    // Deal flights measure slot rects synchronously, so the row must already be collapsed.
+    flushSync(() => {
+      setInstantLayout(true);
+      setPreviewId(null);
+    });
+  }, [previewId]);
+
+  const handleCardEnter = useCallback(
+    (item, event) => {
+      if (!canPreview || event.pointerType !== "mouse") return;
+      window.clearTimeout(leaveTimerRef.current);
+      window.clearTimeout(dwellTimerRef.current);
+      if (item.id === previewId) return;
+      dwellTimerRef.current = window.setTimeout(() => {
+        setInstantLayout(false);
+        setPreviewId(item.id);
+      }, PREVIEW_DWELL_MS);
+    },
+    [canPreview, previewId]
+  );
+
+  const handleCardLeave = useCallback(() => {
+    window.clearTimeout(dwellTimerRef.current);
+  }, []);
+
+  const handleGridEnter = useCallback(() => {
+    window.clearTimeout(leaveTimerRef.current);
+  }, []);
+
+  const handleGridLeave = useCallback(() => {
+    window.clearTimeout(dwellTimerRef.current);
+    if (previewId == null) return;
+    leaveTimerRef.current = window.setTimeout(() => {
+      if (!isTrailerFullscreen()) setPreviewId(null);
+    }, 220);
+  }, [previewId]);
+
+  const handleGridPointerDown = useCallback(
+    (event) => {
+      collapsePreviewNow();
+      onPointerDown(event);
+    },
+    [collapsePreviewNow, onPointerDown]
+  );
+
   const handleViewAll = useCallback(() => {
     navigate(viewAllPath(title, mediaType));
   }, [navigate, title, mediaType]);
@@ -139,6 +257,7 @@ function Grid({
   const beginPageChange = useCallback(
     (nextPage) => {
       if (loading || isDealing) return;
+      collapsePreviewNow();
 
       if (singleRow && hasStack) {
         const targetHand = nextPage - 1;
@@ -156,6 +275,7 @@ function Grid({
     [
       loading,
       isDealing,
+      collapsePreviewNow,
       singleRow,
       hasStack,
       activeHand,
@@ -168,7 +288,22 @@ function Grid({
   );
 
   const paginationLocked = loading || isDealing;
-  const showSkeleton = loading && deck.length === 0;
+
+  let gridStyle = singleRow ? { "--items-per-row": gridItemCount } : undefined;
+  if (canPreview) {
+    const col = (rowWidth - PREVIEW_GAP_PX * (columns - 1)) / columns;
+    const span = PREVIEW_SPAN;
+    const shift = previewIndex >= 0 ? Math.max(0, previewIndex + span - columns) : 0;
+    const tracks = Array.from({ length: columns }, (_, index) =>
+      index === previewIndex ? col * span + PREVIEW_GAP_PX * (span - 1) : col
+    );
+    gridStyle = {
+      ...gridStyle,
+      "--col": `${col}px`,
+      gridTemplateColumns: tracks.map((track) => `${track}px`).join(" "),
+      transform: `translateX(${-shift * (col + PREVIEW_GAP_PX)}px)`,
+    };
+  }
   const uiPage = singleRow && hasStack ? activeHand + 1 : currentPage;
   const uiTotal =
     singleRow && hasStack ? visiblePageCount : Math.min(totalPages, 4);
@@ -222,15 +357,18 @@ function Grid({
               hasStack ? "movies-grid--album-carousel" : "",
               animating ? "movies-grid--rotating" : "",
               dealPhase === "flying" ? "movies-grid--deal-flying" : "",
+              canPreview ? "movies-grid--previewable" : "",
+              canPreview && instantLayout ? "movies-grid--instant" : "",
+              previewIndex >= 0 ? "movies-grid--previewing" : "",
             ]
               .filter(Boolean)
               .join(" ")}
-            style={
-              singleRow ? { "--items-per-row": gridItemCount } : undefined
-            }
+            style={gridStyle}
             aria-busy={loading || isDealing}
+            onPointerEnter={canPreview ? handleGridEnter : undefined}
+            onPointerLeave={canPreview ? handleGridLeave : undefined}
             onPointerDown={
-              hasStack && !isDealing ? onPointerDown : undefined
+              hasStack && !isDealing ? handleGridPointerDown : undefined
             }
             onPointerMove={
               hasStack && !isDealing ? onPointerMove : undefined
@@ -248,6 +386,9 @@ function Grid({
                 }}
                 item={item}
                 onItemClick={handleItemClick}
+                preview={index === previewIndex}
+                onPointerEnter={canPreview ? (event) => handleCardEnter(item, event) : undefined}
+                onPointerLeave={canPreview ? handleCardLeave : undefined}
               />
             ))}
             {hasStack && (

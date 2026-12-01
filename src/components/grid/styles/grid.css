@@ -140,6 +140,49 @@
   }
 }
 
+/* ---------- Hover preview (desktop) ---------- */
+
+.movies-grid--previewable {
+  transition:
+    grid-template-columns 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.movies-grid--instant {
+  transition: none;
+}
+
+.movie-card--previewing {
+  z-index: 4;
+  cursor: default;
+}
+
+.movie-card.movie-card--previewing,
+.movie-card.movie-card--previewing:hover {
+  transform: none;
+}
+
+/* Posters stay one column wide while tracks animate, so the row height never follows a widening track. */
+.movies-grid--previewable > .movie-card > .movie-poster,
+.movies-grid--previewable > .movie-card > .movie-info {
+  width: var(--col);
+}
+
+.movie-card--previewing > .movie-poster,
+.movie-card--previewing > .movie-info {
+  visibility: hidden;
+}
+
+.movies-grid--previewing .movie-card:not(.movie-card--previewing) .movie-reveal {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .movies-grid--previewable {
+    transition: none;
+  }
+}
+
 /* ---------- Movie card ---------- */
 
 .movie-card {

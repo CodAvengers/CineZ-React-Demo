@@ -2,10 +2,14 @@ import React, { forwardRef } from "react";
 import { Play, Star } from "lucide-react";
 import { usePosterImage } from "../../hooks/usePosterImage";
 import { getRatingClass } from "../../utils/grid";
+import CardPreview from "./CardPreview";
 
 const TYPE_LABEL = { movie: "Movie", tv: "Series" };
 
-const MovieCard = forwardRef(function MovieCard({ item, onItemClick }, ref) {
+const MovieCard = forwardRef(function MovieCard(
+  { item, onItemClick, preview = false, onPointerEnter, onPointerLeave },
+  ref
+) {
   const {
     imageError,
     currentImage,
@@ -24,11 +28,13 @@ const MovieCard = forwardRef(function MovieCard({ item, onItemClick }, ref) {
   return (
     <div
       ref={ref}
-      className="movie-card"
+      className={`movie-card${preview ? " movie-card--previewing" : ""}`}
       role={interactive ? "link" : undefined}
       tabIndex={interactive ? 0 : undefined}
       aria-label={interactive ? titleText : undefined}
       onClick={() => onItemClick?.(item)}
+      onPointerEnter={onPointerEnter}
+      onPointerLeave={onPointerLeave}
       onKeyDown={(event) => {
         if (interactive && (event.key === "Enter" || event.key === " ")) {
           event.preventDefault();
@@ -76,6 +82,8 @@ const MovieCard = forwardRef(function MovieCard({ item, onItemClick }, ref) {
         </div>
         {meta.length > 0 && <div className="movie-meta">{meta.join(" · ")}</div>}
       </div>
+
+      {preview && <CardPreview item={item} onOpen={onItemClick} />}
     </div>
   );
 });

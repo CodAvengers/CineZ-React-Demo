@@ -113,7 +113,7 @@
   display: block;
   width: 100%;
   min-width: 0;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 2 / 1;
   padding: 0;
   border: 0;
   border-radius: 16px;
@@ -154,30 +154,31 @@
 
 .genre-tile__number {
   position: absolute;
-  top: 14px;
-  right: 16px;
+  left: 16px;
+  bottom: 12px;
   font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.12em;
   font-variant-numeric: tabular-nums;
   color: hsl(var(--hue) 70% 80% / 0.6);
+  transition: opacity 0.2s ease;
 }
 
 .genre-tile__head {
   position: absolute;
   top: 14px;
   left: 16px;
-  right: 40px;
+  right: 46%;
   z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 10px;
+  gap: 8px;
 }
 
 .genre-tile__name {
   font-family: "Playfair Display", Georgia, "Times New Roman", serif;
-  font-size: clamp(1.1rem, 1.5vw, 1.55rem);
+  font-size: clamp(1rem, 1.2vw, 1.3rem);
   font-weight: 600;
   line-height: 1.1;
   color: #f8f2ea;
@@ -205,9 +206,9 @@
 /* Fanned hand of posters rising from the bottom-right corner */
 .genre-tile__fan {
   position: absolute;
-  right: 10%;
-  bottom: -14%;
-  width: 46%;
+  right: 6%;
+  bottom: -22%;
+  height: 88%;
   aspect-ratio: 2 / 3;
   z-index: 1;
 }
@@ -230,20 +231,20 @@
 }
 
 .genre-tile__card[data-fan="0"] {
-  --rot: 7deg;
-  --tx: 6%;
+  --rot: 6deg;
+  --tx: 8%;
 }
 
 .genre-tile__card[data-fan="1"] {
-  --rot: -6deg;
-  --tx: -24%;
+  --rot: -5deg;
+  --tx: -22%;
   --ty: 3%;
 }
 
 .genre-tile__card[data-fan="2"] {
-  --rot: -18deg;
-  --tx: -52%;
-  --ty: 8%;
+  --rot: -13deg;
+  --tx: -44%;
+  --ty: 7%;
 }
 
 .genre-tile__card img {
@@ -274,22 +275,27 @@
   transform: none;
 }
 
+.genre-tile:hover .genre-tile__number,
+.genre-tile:focus-visible .genre-tile__number {
+  opacity: 0;
+}
+
 .genre-tile:hover .genre-tile__card[data-fan="0"] {
-  --rot: 10deg;
-  --tx: 14%;
+  --rot: 9deg;
+  --tx: 16%;
   --ty: -8%;
 }
 
 .genre-tile:hover .genre-tile__card[data-fan="1"] {
-  --rot: -8deg;
-  --tx: -34%;
+  --rot: -7deg;
+  --tx: -28%;
   --ty: -4%;
 }
 
 .genre-tile:hover .genre-tile__card[data-fan="2"] {
-  --rot: -24deg;
-  --tx: -78%;
-  --ty: 4%;
+  --rot: -17deg;
+  --tx: -56%;
+  --ty: 3%;
 }
 
 
@@ -347,7 +353,7 @@
 }
 
 .genres-grid--strip > .genre-tile {
-  flex: 0 0 clamp(140px, 40vw, 200px);
+  flex: 0 0 clamp(220px, 68vw, 280px);
   scroll-snap-align: start;
 }
 
@@ -370,7 +376,6 @@
   .genre-tile__head {
     top: 11px;
     left: 12px;
-    right: 30px;
   }
 
   .genre-tile__name {
@@ -378,8 +383,8 @@
   }
 
   .genre-tile__number {
-    top: 12px;
-    right: 11px;
+    left: 12px;
+    bottom: 10px;
     font-size: 0.62rem;
   }
 
