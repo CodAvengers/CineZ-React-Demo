@@ -35,16 +35,10 @@
 }
 
 .skeleton--rating {
-  height: 18px;
-  width: 52px;
-  margin-top: 8px;
+  height: 10px;
+  width: 38%;
+  margin-top: 7px;
   border-radius: 4px;
-}
-
-.skeleton--genre-title {
-  height: 14px;
-  width: 60%;
-  margin: 0 auto;
 }
 
 .movie-card--skeleton {
@@ -54,33 +48,6 @@
 
 .movie-card--skeleton:hover {
   transform: none;
-  box-shadow: none;
-}
-
-.genre-card--skeleton {
-  pointer-events: none;
-}
-
-.genre-card--skeleton:hover {
-  transform: none;
-  box-shadow: none;
-}
-
-.genre-collage--skeleton {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  grid-template-rows: repeat(2, 1fr);
-  height: 70%;
-  gap: 2px;
-  padding: 8px;
-  position: relative;
-}
-
-.genre-collage--skeleton .skeleton {
-  position: relative;
-  min-height: 0;
-  height: 100%;
-  border-radius: 4px;
 }
 
 /* Image fade-in once loaded */

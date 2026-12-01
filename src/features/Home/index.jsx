@@ -51,7 +51,7 @@ const Home = () => {
     <>
       <BannerHome />
       <div className="home-movies-container">
-        <GenreGrid />
+        <GenreGrid allowTypeSwitch />
         {ROWS.map((Row, index) => {
           const showcase = showcaseAfterRow(index);
           return (

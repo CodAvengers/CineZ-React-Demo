@@ -2,7 +2,7 @@
   width: 100%;
   max-width: var(--page-content-max);
   margin-inline: auto;
-  margin-top: 80px;
+  padding-top: 100px;
   padding-inline: var(--page-gutter);
   box-sizing: border-box;
 }
@@ -16,4 +16,8 @@
   max-width: 1600px;
   margin: 0 auto;
   padding-bottom: 20px;
+}
+
+.view-all-wrapper > .section-title {
+  margin-bottom: 1.5rem;
 }

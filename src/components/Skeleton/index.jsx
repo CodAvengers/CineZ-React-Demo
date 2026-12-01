@@ -66,15 +66,8 @@ export function MovieRowSkeleton({ count = 6, showStack = false }) {
 
 export function GenreCardSkeleton() {
   return (
-    <div className="genre-card genre-card--skeleton" aria-hidden="true">
-      <div className="genre-collage genre-collage--skeleton">
-        {[0, 1, 2, 3].map((i) => (
-          <Skeleton key={i} className="skeleton--fill" />
-        ))}
-      </div>
-      <div className="genre-info">
-        <Skeleton className="skeleton--genre-title" />
-      </div>
+    <div className="genre-tile genre-tile--skeleton" aria-hidden="true">
+      <Skeleton className="skeleton--fill" />
     </div>
   );
 }

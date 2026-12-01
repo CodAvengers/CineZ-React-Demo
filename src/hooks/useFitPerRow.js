@@ -1,9 +1,9 @@
 import { useLayoutEffect, useState } from "react";
 
 export function genreRowMetrics(width) {
-  if (width <= 435) return { minCard: 100, gap: 16 };
-  if (width <= 1366) return { minCard: 100, gap: 12 };
-  return { minCard: 150, gap: 20 };
+  if (width <= 480) return { minCard: 130, gap: 12 };
+  if (width <= 1366) return { minCard: 170, gap: 18 };
+  return { minCard: 210, gap: 18 };
 }
 
 export function movieRowMetrics(width) {
