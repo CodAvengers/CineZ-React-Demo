@@ -88,7 +88,7 @@ const ViewAllPage = () => {
           </li>
 
           <li>
-            <button className="pagination-button-active" disabled>
+            <button className="pagination-button active" disabled aria-current="page">
               {page}
             </button>
           </li>

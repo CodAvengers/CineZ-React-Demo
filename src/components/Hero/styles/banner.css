@@ -1,5 +1,5 @@
 .hero {
-  --hero-accent: #e50914;
+  --hero-accent: var(--accent);
   --hero-bg: 20, 20, 20;
   --hero-ease: cubic-bezier(0.77, 0, 0.18, 1);
   --hero-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -462,9 +462,19 @@
 
 .hero__stack {
   --card-w: clamp(78px, 6.6vw, 118px);
-  --step: calc(var(--card-w) * 0.32);
+  /* Distance from the content rail to the viewport edge */
+  --bleed: calc(
+    var(--page-gutter) + max(0px, (100vw - var(--page-content-max)) / 2)
+  );
+  /* Spread wide enough that the deepest of the 8 cards reaches the hero edge */
+  --step: max(
+    calc(var(--card-w) * 0.32),
+    calc((var(--bleed) + var(--card-w) * 0.6) / 5.5)
+  );
   position: relative;
-  width: calc(var(--card-w) * 0.85 + (var(--stack-count) - 1) * var(--step));
+  /* Like the grid's album stack: front card + a peek sit on the content rail,
+     deeper cards spill past it to the edge of the hero. */
+  width: calc(var(--card-w) + var(--step) * 1.5);
   height: calc(var(--card-w) * 1.5);
   perspective: 1000px;
 }
@@ -672,7 +682,7 @@
 
   .hero__ui {
     padding-top: 76px;
-    padding-bottom: 28px;
+    padding-bottom: 20px;
     flex-direction: column;
     align-items: stretch;
     justify-content: flex-end;
@@ -683,24 +693,72 @@
   }
 
   .hero__slot {
-    width: min(58vw, 240px);
-    margin-bottom: 16px;
+    width: min(40vw, 170px);
+    margin-bottom: 12px;
+    border-radius: 10px;
+  }
+
+  .hero__still.is-docked {
+    border-radius: 10px;
+  }
+
+  .hero__slot-badge {
+    top: 6px;
+    left: 6px;
+    padding: 3px 7px;
+    font-size: 0.56rem;
+  }
+
+  .hero__eyebrow {
+    font-size: 0.62rem;
   }
 
   .hero__title {
-    font-size: clamp(2rem, 9vw, 2.8rem);
+    font-size: clamp(1.6rem, 7vw, 2.1rem);
+    margin: 0.35rem 0 0.5rem;
+  }
+
+  .hero__meta {
+    font-size: 0.74rem;
+    gap: 4px 12px;
+    margin-bottom: 0.5rem;
   }
 
   .hero__overview {
     -webkit-line-clamp: 2;
-    font-size: 0.88rem;
-    margin-bottom: 1.1rem;
+    font-size: 0.8rem;
+    line-height: 1.45;
+    margin-bottom: 0.85rem;
+  }
+
+  .hero__actions {
+    gap: 8px;
+  }
+
+  .hero__cta {
+    gap: 8px;
+    padding: 4px 16px 4px 4px;
+    font-size: 0.86rem;
+  }
+
+  .hero__cta-icon {
+    width: 28px;
+    height: 28px;
+  }
+
+  .hero__round {
+    width: 36px;
+    height: 36px;
+  }
+
+  .hero__segments {
+    margin-top: 1rem;
   }
 
   .hero__deck {
     position: absolute;
-    top: 76px;
-    right: var(--page-gutter);
+    top: 72px;
+    right: 0;
   }
 
   .hero__deck-label,
@@ -709,7 +767,7 @@
   }
 
   .hero__stack {
-    --card-w: 58px;
+    --card-w: 44px;
   }
 
   .hero__vignette {
@@ -718,8 +776,8 @@
         0deg,
         rgb(var(--hero-bg)) 0%,
         rgb(var(--hero-bg)) 3px,
-        rgba(var(--hero-bg), 0.85) 32%,
-        rgba(var(--hero-bg), 0) 68%
+        rgba(var(--hero-bg), 0.8) 26%,
+        rgba(var(--hero-bg), 0) 54%
       ),
       linear-gradient(180deg, rgba(var(--hero-bg), 0.7) 0%, rgba(var(--hero-bg), 0) 24%);
   }

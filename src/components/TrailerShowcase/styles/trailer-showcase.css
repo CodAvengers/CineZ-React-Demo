@@ -1,5 +1,5 @@
 .trailer-showcase {
-  --showcase-accent: #e50914;
+  --showcase-accent: var(--accent);
   --showcase-bg: 10, 10, 10;
   position: relative;
   width: 100%;
@@ -125,7 +125,7 @@
   justify-content: space-between;
   gap: 24px;
   padding: clamp(20px, 3.6vw, 60px);
-  padding-right: clamp(16px, 2.4vw, 40px);
+  padding-right: 0;
   box-sizing: border-box;
 }
 
@@ -333,8 +333,9 @@
   --step: calc(var(--card-w) * 0.3);
   position: relative;
   flex: none;
-  /* Back cards shrink and turn away, so the last one needs less than a full card width. */
-  width: calc(var(--card-w) * 0.8 + (var(--stack-count) - 1) * var(--step));
+  /* Like the grid's album stack: the box holds the front card and two peeks,
+     deeper cards spill past it and are clipped at the section edge. */
+  width: calc(var(--card-w) + var(--step) * 2);
   height: calc(var(--card-w) * 1.5);
   perspective: 1400px;
 }
@@ -425,7 +426,7 @@
 @media (max-width: 768px) {
   .trailer-showcase {
     height: auto;
-    min-height: 460px;
+    min-height: 380px;
     border-radius: 14px;
     margin-bottom: 40px;
   }
@@ -435,30 +436,77 @@
     min-height: inherit;
     flex-direction: column;
     align-items: stretch;
-    justify-content: space-between;
-    gap: 20px;
-    padding: 20px;
+    justify-content: flex-end;
+    gap: 0;
+    padding: 16px;
   }
 
   .trailer-showcase__stack {
-    --card-w: 108px;
-    order: -1;
-    align-self: flex-end;
+    --card-w: 56px;
+    position: absolute;
+    top: 14px;
+    right: 0;
   }
 
   .trailer-showcase__copy {
     max-width: none;
   }
 
+  .trailer-showcase__eyebrow {
+    font-size: 0.62rem;
+  }
+
+  .trailer-showcase__title {
+    font-size: 1.45rem;
+    margin: 0.35rem 0 0.5rem;
+  }
+
+  .trailer-showcase__rule {
+    width: 32px;
+    margin-bottom: 0.6rem;
+  }
+
   .trailer-showcase__description {
     -webkit-line-clamp: 2;
+    font-size: 0.78rem;
+    line-height: 1.45;
+  }
+
+  .trailer-showcase__now {
+    margin-top: 0.6rem;
+    font-size: 0.72rem;
+  }
+
+  .trailer-showcase__actions {
+    gap: 8px;
+    margin-top: 0.75rem;
+  }
+
+  .trailer-showcase__cta {
+    gap: 8px;
+    padding: 4px 14px 4px 4px;
+    font-size: 0.82rem;
+  }
+
+  .trailer-showcase__cta-icon {
+    width: 26px;
+    height: 26px;
+  }
+
+  .trailer-showcase__round {
+    width: 34px;
+    height: 34px;
+  }
+
+  .trailer-showcase__dots {
+    margin-top: 0.9rem;
   }
 
   .trailer-showcase__vignette {
     background:
-      linear-gradient(0deg, rgba(var(--showcase-bg), 0.97) 0%, rgba(var(--showcase-bg), 0.8) 38%, transparent 70%),
-      linear-gradient(270deg, rgba(var(--showcase-bg), 0.85) 0%, transparent 45%),
-      linear-gradient(180deg, rgba(var(--showcase-bg), 0.5) 0%, transparent 30%);
+      linear-gradient(0deg, rgba(var(--showcase-bg), 0.97) 0%, rgba(var(--showcase-bg), 0.75) 30%, transparent 56%),
+      linear-gradient(270deg, rgba(var(--showcase-bg), 0.6) 0%, transparent 30%),
+      linear-gradient(180deg, rgba(var(--showcase-bg), 0.35) 0%, transparent 22%);
   }
 }
 

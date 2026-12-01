@@ -224,53 +224,99 @@
   }
 }
 
-/* Pagination Styles */
-.pagination {
+.genre-title-row {
   display: flex;
-  justify-content: center;
-  gap: 4px;
-  list-style: none;
-  padding: 0;
-  margin: 0;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 0 8px;
 }
 
-.pagination-button {
-  display: grid;
-  place-content: center;
-  width: 32px;
-  height: 32px;
-  border: 1px solid #333;
-  border-radius: 4px;
+.genre-arrow-button {
   background: transparent;
-  color: white;
-  font-size: 14px;
-  font-weight: 500;
+  border: none;
+  color: #e55300;
   cursor: pointer;
-  transition: all 0.2s ease;
+  padding: 4px;
+  margin-right: 15px;
+  margin-bottom: 30px;
+  transition: transform 0.2s;
 }
 
-.pagination-button:hover:not(:disabled) {
-  background: #333;
+.genre-arrow-button:hover {
+  transform: translateX(2px);
+  color: #ff6a00;
 }
 
-.pagination-button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+.genre-arrow-button svg {
+  font-size: 1.2rem;
 }
 
-.pagination-button.active {
-  background: #e55300;
-  border-color: #e55300;
-  color: white;
+/* Adjust genre info padding */
+.genre-info {
+  padding: 12px 0; /* Reduced side padding */
+  height: 30%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
-.pagination-icon {
-  width: 16px;
-  height: 16px;
+@media (max-width: 1366px) {
+  .genre-title-row {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 0;
+    padding: 0px;
+  }
+
+  .genre-info h3 {
+    margin-top: 105px;
+    margin-left: 1px;
+    font-size: 1rem;
+  }
+
+  .genre-info h3:hover {
+    transform: translateX(2px);
+    color: #ff6a00;
+  }
 }
 
-.prev-next {
-  background: #1a1a1a;
+@media (max-width: 435px) {
+  .genres-grid {
+    gap: 16px;
+  }
+  .genre-title-row {
+    display: flex;
+    flex-direction: column;
+  }
+  .genres-container {
+    padding: 0 0 10px 0;
+  }
+  .section-title {
+    font-size: 1.2rem;
+  }
+  .genre-info h3 {
+    font-size: 0.95rem;
+  }
+}
+
+.genre-title-row {
+  margin-top: 0;
+}
+
+.genre-button {
+  width: 100%;
+  padding: 6px 0;
+  margin-top: 8px;
+}
+
+@media (max-width: 1366px) {
+  .genre-arrow-button {
+    width: 50%;
+    padding: 6px 0;
+    margin-top: 18px;
+  }
 }
 
 .genre-title-row {

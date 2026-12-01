@@ -31,7 +31,7 @@ const IMAGE_SLIDE_MS = 10000;
 const STALL_FALLBACK_MS = 12000;
 // Muted trailers are trimmed so the carousel keeps moving; unmuting plays to the end.
 const MUTED_TRAILER_CAP_S = 45;
-const STACK_VISIBLE = 5;
+const STACK_VISIBLE = 8;
 const SWIPE_THRESHOLD_PX = 50;
 
 const itemKey = (item) => `${item.mediaType}-${item.id}`;
@@ -459,9 +459,6 @@ const BannerHome = () => {
                 </div>
                 <div
                   className="hero__stack"
-                  style={{
-                    "--stack-count": Math.min(STACK_VISIBLE, count - 1),
-                  }}
                 >
                   {banners.map((banner, index) => {
                     const depth = (index - currentIndex - 1 + count) % count;

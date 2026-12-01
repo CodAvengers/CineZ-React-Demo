@@ -1,5 +1,6 @@
 @import "./styles/layout.css";
 @import "./styles/forms.css";
+@import "./styles/pagination.css";
 @import "tailwindcss";
 @plugin "daisyui";
 
