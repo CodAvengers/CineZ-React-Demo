@@ -19,6 +19,8 @@ const PLAYER_VARS = {
  * for every subsequent `videoKey` (one iframe per banner, not per trailer).
  * A null `videoKey` stops playback so the caller's fallback art shows through.
  *
+ * `slideId` restarts the video when a new slide reuses the same trailer.
+ *
  * `onEnded` should return true if it advanced to another video; otherwise the
  * current one loops. `onError(key)` fires when YouTube refuses a video
  * (removed, private, or embedding disabled by the uploader).
@@ -26,6 +28,7 @@ const PLAYER_VARS = {
 export function useTrailerPlayer({
   mountRef,
   videoKey,
+  slideId,
   enabled,
   muted,
   onEnded,
@@ -34,23 +37,29 @@ export function useTrailerPlayer({
   const playerRef = useRef(null);
   const readyRef = useRef(false);
   const loadedKeyRef = useRef(null);
-  const latest = useRef({ videoKey, enabled, muted, onEnded, onError });
+  const loadedSlideRef = useRef(slideId);
+  const latest = useRef({ videoKey, slideId, enabled, muted, onEnded, onError });
   const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
-    latest.current = { videoKey, enabled, muted, onEnded, onError };
+    latest.current = { videoKey, slideId, enabled, muted, onEnded, onError };
   });
 
   const syncVideo = useCallback((player) => {
-    const { videoKey: key, enabled: shouldPlay } = latest.current;
+    const { videoKey: key, slideId: slide, enabled: shouldPlay } = latest.current;
     if (key === loadedKeyRef.current) {
       if (!key) return;
+      if (slide !== loadedSlideRef.current) {
+        loadedSlideRef.current = slide;
+        player.seekTo(0, true);
+      }
       if (shouldPlay) player.playVideo();
       else player.pauseVideo();
       return;
     }
 
     loadedKeyRef.current = key;
+    loadedSlideRef.current = slide;
     setPlaying(false);
     if (!key) player.stopVideo();
     else if (shouldPlay) player.loadVideoById(key);
@@ -69,6 +78,7 @@ export function useTrailerPlayer({
         const target = document.createElement("div");
         mountRef.current.appendChild(target);
         loadedKeyRef.current = videoKey;
+        loadedSlideRef.current = latest.current.slideId;
 
         playerRef.current = new YT.Player(target, {
           videoId: videoKey,
@@ -113,7 +123,7 @@ export function useTrailerPlayer({
   useEffect(() => {
     const player = playerRef.current;
     if (player && readyRef.current) syncVideo(player);
-  }, [videoKey, enabled, syncVideo]);
+  }, [videoKey, slideId, enabled, syncVideo]);
 
   useEffect(() => {
     const player = playerRef.current;
@@ -139,5 +149,14 @@ export function useTrailerPlayer({
     return Math.min(1, (player.getCurrentTime?.() || 0) / duration);
   }, []);
 
-  return { playing, getProgress };
+  const getTime = useCallback(() => {
+    const player = playerRef.current;
+    if (!player || !readyRef.current) return { current: 0, duration: 0 };
+    return {
+      current: player.getCurrentTime?.() || 0,
+      duration: player.getDuration?.() || 0,
+    };
+  }, []);
+
+  return { playing, getProgress, getTime };
 }
