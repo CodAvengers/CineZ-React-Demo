@@ -9,6 +9,8 @@
   --page-gutter-mobile: 1rem;
   --banner-control-width: 44px;
   --banner-control-gap: 1rem;
+  --accent: #e50914;
+  --accent-glow: rgba(229, 9, 20, 0.55);
 }
 
 /* Ultrawide / >1080p: tighter side inset, wider content rail */

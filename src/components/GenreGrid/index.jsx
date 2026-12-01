@@ -4,6 +4,7 @@ import "./styles/genre-grid.css";
 import { ArrowForward } from "@mui/icons-material";
 import { getGenrePreviews, MOVIE_GENRES, TV_GENRES } from "../../api";
 import { genreRowMetrics, useFitPerRow } from "../../hooks/useFitPerRow";
+import GridPagination from "../grid/GridPagination";
 import { GenreRowSkeleton } from "../Skeleton";
 import "../Skeleton/styles/skeleton.css";
 
@@ -110,67 +111,13 @@ const GenreGrid = ({ type = "movie" }) => {
       <div className="section-header">
         <h2 className="section-title">Browse by Genre</h2>
         {totalPages > 1 && (
-          <ul className="pagination">
-            <li>
-              <button
-                onClick={() => paginate(currentPage - 1)}
-                disabled={currentPage === 1 || loading}
-                className="pagination-button prev-next"
-                aria-label="Previous page"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="pagination-icon"
-                  viewBox="0 0 20 20"
-                  fill="currentColor"
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-              </button>
-            </li>
-
-            {Array.from({ length: totalPages }, (_, i) => i + 1).map(
-              (number) => (
-                <li key={number}>
-                  <button
-                    onClick={() => paginate(number)}
-                    disabled={loading}
-                    className={`pagination-button ${
-                      currentPage === number ? "active" : ""
-                    }`}
-                  >
-                    {number}
-                  </button>
-                </li>
-              )
-            )}
-
-            <li>
-              <button
-                onClick={() => paginate(currentPage + 1)}
-                disabled={currentPage === totalPages || loading}
-                className="pagination-button prev-next"
-                aria-label="Next page"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="pagination-icon"
-                  viewBox="0 0 20 20"
-                  fill="currentColor"
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-              </button>
-            </li>
-          </ul>
+          <GridPagination
+            page={currentPage}
+            pageCount={totalPages}
+            maxPage={totalPages}
+            locked={loading}
+            onPageChange={paginate}
+          />
         )}
       </div>
 

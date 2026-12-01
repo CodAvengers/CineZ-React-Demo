@@ -230,7 +230,6 @@ function TrailerShowcase({
 
         <div
           className="trailer-showcase__stack"
-          style={{ "--stack-count": Math.max(count, limit) }}
           role="group"
           aria-label={`${title} trailers`}
         >

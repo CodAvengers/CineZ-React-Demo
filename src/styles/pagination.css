@@ -1,0 +1,82 @@
+/**
+ * Shared pagination (movie rows, genre grid, view-all).
+ * Mirrors the round glass controls used by the hero and trailer banners.
+ */
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.pagination-button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.pagination-button:hover:not(:disabled) {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.pagination-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.pagination-button.active {
+  background: var(--accent);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 6px 18px -6px var(--accent-glow);
+}
+
+.pagination-button.active:disabled {
+  opacity: 1;
+}
+
+.pagination-button.prev-next {
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(20, 20, 20, 0.45);
+  backdrop-filter: blur(8px);
+  color: #fff;
+}
+
+.pagination-button.prev-next:hover:not(:disabled) {
+  border-color: rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.pagination-icon {
+  width: 16px;
+  height: 16px;
+}
+
+@media (max-width: 435px) {
+  .pagination {
+    gap: 4px;
+  }
+
+  .pagination-button {
+    width: 30px;
+    height: 30px;
+    font-size: 12px;
+  }
+}
