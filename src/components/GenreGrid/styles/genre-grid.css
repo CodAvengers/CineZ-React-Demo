@@ -45,6 +45,10 @@
   box-shadow: 0 0 10px var(--accent-glow);
 }
 
+.page-intro + .genre-browse .genre-browse__eyebrow {
+  display: none;
+}
+
 .genre-browse__controls {
   display: flex;
   align-items: center;
