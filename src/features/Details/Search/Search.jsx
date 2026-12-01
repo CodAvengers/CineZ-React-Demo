@@ -74,16 +74,10 @@ function Pager({ page, totalPages, onChange }) {
 
 const MAX_TMDB_PAGE = 500;
 
-function SearchResults({ query, onItemClick }) {
-  const [page, setPage] = useState(1);
+function SearchResults({ query, page, onPageChange, onItemClick }) {
   const [fetcher] = useState(() => (pageNum) => searchMulti({ query, page: pageNum }));
   const { items, totalPages, totalResults, loading, error } = usePagedFetch(fetcher, page);
   const pageCount = Math.min(totalPages, MAX_TMDB_PAGE);
-
-  const changePage = (next) => {
-    setPage(next);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
 
   return (
     <>
@@ -121,7 +115,7 @@ function SearchResults({ query, onItemClick }) {
             showPagination={false}
             singleRow={false}
           />
-          <Pager page={page} totalPages={pageCount} onChange={changePage} />
+          <Pager page={page} totalPages={pageCount} onChange={onPageChange} />
         </>
       )}
     </>
@@ -166,7 +160,16 @@ function TrendingSuggestions({ onItemClick }) {
 const Search = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const query = (new URLSearchParams(location.search).get("query") || "").trim();
+  const params = new URLSearchParams(location.search);
+  const query = (params.get("query") || "").trim();
+  const page = Math.max(1, Number.parseInt(params.get("page"), 10) || 1);
+
+  const changePage = (next) => {
+    const nextParams = new URLSearchParams({ query });
+    if (next > 1) nextParams.set("page", String(next));
+    navigate(`/search?${nextParams}`);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   const handleItemClick = (item) => {
     navigate(`/${item.mediaType}/${item.id}`);
@@ -175,7 +178,13 @@ const Search = () => {
   return (
     <div className="search-page page-rail">
       {query ? (
-        <SearchResults key={query} query={query} onItemClick={handleItemClick} />
+        <SearchResults
+          key={query}
+          query={query}
+          page={page}
+          onPageChange={changePage}
+          onItemClick={handleItemClick}
+        />
       ) : (
         <TrendingSuggestions onItemClick={handleItemClick} />
       )}

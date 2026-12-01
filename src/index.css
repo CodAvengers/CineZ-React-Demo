@@ -4,6 +4,11 @@
 @import "tailwindcss";
 @plugin "daisyui";
 
+/* Mobile browsers widen the layout viewport for overflow body doesn't clip. */
+html {
+  overflow-x: clip;
+}
+
 body {
   height: 100%;
   min-height: 100vh;

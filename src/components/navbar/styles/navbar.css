@@ -21,8 +21,11 @@ a {
 
 /* ---------- Header ---------- */
 
-.site-header {
+:root {
   --nav-h: 64px;
+}
+
+.site-header {
   position: fixed;
   inset: 0 0 auto;
   z-index: 100;
@@ -124,6 +127,7 @@ a {
 .site-search {
   position: relative;
   display: flex;
+  min-width: 0;
   align-items: center;
   margin-left: auto;
   width: clamp(220px, 28vw, 380px);
@@ -162,6 +166,7 @@ a {
 
 .site-search__input {
   flex: 1;
+  width: 100%;
   min-width: 0;
   height: 100%;
   padding: 0 2.5rem 0 2.6rem;
@@ -252,7 +257,7 @@ a {
 }
 
 @media (max-width: 767px) {
-  .site-header {
+  :root {
     --nav-h: 58px;
   }
 

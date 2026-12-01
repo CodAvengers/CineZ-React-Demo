@@ -214,6 +214,10 @@
     padding-top: 40px;
   }
 
+  .site-footer__wordmark {
+    font-size: 30vw;
+  }
+
   .site-footer__grid {
     gap: 2rem;
   }
