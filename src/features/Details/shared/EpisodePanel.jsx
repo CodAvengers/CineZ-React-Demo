@@ -1,4 +1,5 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { WatchCard } from "./DetailsShell";
 
 function EpisodeSkeletons() {
@@ -23,6 +24,49 @@ const EpisodePanel = ({
   loading = false,
 }) => {
   const listRef = useRef(null);
+  const seasonsRef = useRef(null);
+  const [seasonScroll, setSeasonScroll] = useState({ canPrev: false, canNext: false });
+
+  const scrollSeasons = (direction) => {
+    const el = seasonsRef.current;
+    if (!el) return;
+    const amount = Math.max(160, el.clientWidth * 0.7);
+    el.scrollBy({ left: direction * amount, behavior: "smooth" });
+  };
+
+  useEffect(() => {
+    const el = seasonsRef.current;
+    if (!el) return;
+
+    const updateSeasonScroll = () => {
+      const maxScroll = el.scrollWidth - el.clientWidth;
+      setSeasonScroll({
+        canPrev: el.scrollLeft > 2,
+        canNext: maxScroll > 2 && el.scrollLeft < maxScroll - 2,
+      });
+    };
+
+    updateSeasonScroll();
+    el.addEventListener("scroll", updateSeasonScroll, { passive: true });
+
+    const resizeObserver =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(updateSeasonScroll)
+        : null;
+    resizeObserver?.observe(el);
+
+    return () => {
+      el.removeEventListener("scroll", updateSeasonScroll);
+      resizeObserver?.disconnect();
+    };
+  }, [seasons]);
+
+  useEffect(() => {
+    const el = seasonsRef.current;
+    const active = el?.querySelector(".watch-season.is-active");
+    if (!el || !active) return;
+    active.scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" });
+  }, [selectedSeason]);
 
   useEffect(() => {
     const list = listRef.current;
@@ -42,23 +86,54 @@ const EpisodePanel = ({
       className="watch-episodes"
     >
       {seasons.length > 1 && (
-        <div className="watch-seasons" role="tablist" aria-label="Seasons">
-          {seasons.map((season) => {
-            const isActive = season.seasonNumber === selectedSeason;
-            return (
-              <button
-                key={season.seasonNumber}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                title={season.name}
-                className={`watch-season${isActive ? " is-active" : ""}`}
-                onClick={() => onSeasonChange(season.seasonNumber)}
-              >
-                Season {season.seasonNumber}
-              </button>
-            );
-          })}
+        <div
+          className={`watch-seasons-wrap${seasonScroll.canPrev ? " has-prev" : ""}${
+            seasonScroll.canNext ? " has-next" : ""
+          }`}
+        >
+          {seasonScroll.canPrev && (
+            <button
+              type="button"
+              className="watch-seasons__nav watch-seasons__nav--prev"
+              onClick={() => scrollSeasons(-1)}
+              aria-label="Previous seasons"
+            >
+              <ChevronLeft size={16} />
+            </button>
+          )}
+          <div
+            className="watch-seasons"
+            role="tablist"
+            aria-label="Seasons"
+            ref={seasonsRef}
+          >
+            {seasons.map((season) => {
+              const isActive = season.seasonNumber === selectedSeason;
+              return (
+                <button
+                  key={season.seasonNumber}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  title={season.name}
+                  className={`watch-season${isActive ? " is-active" : ""}`}
+                  onClick={() => onSeasonChange(season.seasonNumber)}
+                >
+                  Season {season.seasonNumber}
+                </button>
+              );
+            })}
+          </div>
+          {seasonScroll.canNext && (
+            <button
+              type="button"
+              className="watch-seasons__nav watch-seasons__nav--next"
+              onClick={() => scrollSeasons(1)}
+              aria-label="Next seasons"
+            >
+              <ChevronRight size={16} />
+            </button>
+          )}
         </div>
       )}
 

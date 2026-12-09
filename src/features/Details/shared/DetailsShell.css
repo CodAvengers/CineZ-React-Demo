@@ -245,6 +245,7 @@
 .watch-pill:focus-visible,
 .watch-server:focus-visible,
 .watch-season:focus-visible,
+.watch-seasons__nav:focus-visible,
 .watch-episode:focus-visible,
 .watch-back:focus-visible,
 .watch-text__toggle:focus-visible {
@@ -292,7 +293,7 @@
 .watch-header__main {
   display: flex;
   gap: 1rem;
-  align-items: flex-end;
+  align-items: flex-start;
 }
 
 .watch-header__poster {
@@ -317,8 +318,9 @@
 .watch-header__text {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 0.3rem;
   min-width: 0;
+  padding-top: 0.15rem;
 }
 
 .watch-header__kind {
@@ -332,7 +334,7 @@
 .watch-header__title {
   margin: 0;
   font-family: var(--watch-serif);
-  font-size: clamp(1.5rem, 2.2vw, 2.1rem);
+  font-size: clamp(1.35rem, 2vw, 1.85rem);
   font-weight: 700;
   line-height: 1.1;
   color: #f4ede3;
@@ -344,7 +346,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.25rem 0.6rem;
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   color: var(--watch-muted);
 }
 
@@ -368,30 +370,39 @@
   font-weight: 600;
 }
 
-.watch-chips {
+.watch-header__text .watch-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
-  margin: 0;
+  gap: 0.25rem;
+  margin: 0.1rem 0 0;
   padding: 0;
   list-style: none;
 }
 
-.watch-chips li {
-  padding: 0.3rem 0.7rem;
+.watch-header__text .watch-chips li {
+  padding: 0.12rem 0.45rem;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.06);
   border: 1px solid var(--watch-line);
-  font-size: 0.76rem;
-  color: #dedede;
+  font-size: 0.65rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: #cfcfcf;
+  line-height: 1.35;
 }
 
-.watch-tagline {
-  margin: 0;
+.watch-header__text .watch-tagline {
+  margin: 0.15rem 0 0;
   font-family: var(--watch-serif);
   font-style: italic;
   color: var(--watch-faint);
-  font-size: 0.95rem;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
 }
 
 /* ---------- Cards ---------- */
@@ -558,16 +569,74 @@
 
 /* ---------- Episodes ---------- */
 
+.watch-seasons-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.watch-seasons-wrap.has-prev .watch-seasons {
+  mask-image: linear-gradient(to right, transparent, #000 1.75rem, #000 100%);
+}
+
+.watch-seasons-wrap.has-next .watch-seasons {
+  mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 1.75rem), transparent);
+}
+
+.watch-seasons-wrap.has-prev.has-next .watch-seasons {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 1.75rem,
+    #000 calc(100% - 1.75rem),
+    transparent
+  );
+}
+
 .watch-seasons {
   display: flex;
   gap: 0.4rem;
+  width: 100%;
   overflow-x: auto;
+  scroll-behavior: smooth;
   scrollbar-width: none;
   padding-bottom: 0.1rem;
 }
 
 .watch-seasons::-webkit-scrollbar {
   display: none;
+}
+
+.watch-seasons__nav {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--watch-line);
+  background: rgba(18, 18, 18, 0.92);
+  color: var(--watch-text);
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.watch-seasons__nav:hover {
+  background: rgba(40, 40, 40, 0.98);
+}
+
+.watch-seasons__nav--prev {
+  left: 0;
+}
+
+.watch-seasons__nav--next {
+  right: 0;
 }
 
 .watch-season {

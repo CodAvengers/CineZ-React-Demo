@@ -86,18 +86,16 @@ export function WatchHeader({
               ))}
             </div>
           )}
+          {genres.length > 0 && (
+            <ul className="watch-chips" aria-label="Genres">
+              {genres.map((genre) => (
+                <li key={genre}>{genre}</li>
+              ))}
+            </ul>
+          )}
+          {tagline && <p className="watch-tagline">“{tagline}”</p>}
         </div>
       </div>
-
-      {genres.length > 0 && (
-        <ul className="watch-chips" aria-label="Genres">
-          {genres.map((genre) => (
-            <li key={genre}>{genre}</li>
-          ))}
-        </ul>
-      )}
-
-      {tagline && <p className="watch-tagline">“{tagline}”</p>}
     </header>
   );
 }
