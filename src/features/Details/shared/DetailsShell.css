@@ -261,8 +261,16 @@
   animation: watch-rise 0.5s ease 0.05s both;
 }
 
+.watch-header__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
 .watch-back {
-  align-self: flex-start;
+  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
@@ -473,53 +481,77 @@
   overflow-wrap: anywhere;
 }
 
-/* ---------- Servers ---------- */
+/* ---------- Servers (compact header control) ---------- */
 
 .watch-servers {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0.18rem;
+  border-radius: 999px;
+  border: 1px solid var(--watch-line);
+  background: rgba(255, 255, 255, 0.04);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.watch-servers::-webkit-scrollbar {
+  display: none;
+}
+
+.watch-servers__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  flex-shrink: 0;
+  padding: 0 0.35rem 0 0.55rem;
+  color: var(--watch-muted);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .watch-server {
-  flex: 1 1 140px;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.6rem 0.75rem;
-  border-radius: 10px;
-  border: 1px solid var(--watch-line);
-  background: rgba(255, 255, 255, 0.04);
-  color: #d6d6d6;
-  font-size: 0.85rem;
-  text-align: left;
+  gap: 0.28rem;
+  flex-shrink: 0;
+  padding: 0.28rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--watch-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
   cursor: pointer;
   transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
 .watch-server:hover {
-  background: var(--watch-card-hover);
+  background: rgba(255, 255, 255, 0.08);
   color: var(--watch-text);
 }
 
 .watch-server.is-active {
-  border-color: color-mix(in srgb, var(--accent) 65%, transparent);
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
   color: var(--watch-text);
 }
 
 .watch-server__name {
-  flex: 1;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .watch-server__state {
-  font-size: 0.62rem;
+  font-size: 0.58rem;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--accent);
 }
@@ -955,6 +987,14 @@
 @media (max-width: 640px) {
   .details-shell__content {
     padding-top: 64px;
+  }
+
+  .watch-header__top {
+    flex-wrap: wrap;
+  }
+
+  .watch-server__state {
+    display: none;
   }
 
   .watch-layout,

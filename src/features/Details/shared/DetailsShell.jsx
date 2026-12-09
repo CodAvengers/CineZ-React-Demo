@@ -40,6 +40,7 @@ export function WatchHeader({
   rating,
   genres = [],
   tagline,
+  actions = null,
 }) {
   const navigate = useNavigate();
   const location = useLocation();
@@ -53,10 +54,13 @@ export function WatchHeader({
 
   return (
     <header className="watch-header">
-      <button type="button" className="watch-back" onClick={goBack}>
-        <ArrowLeft size={15} />
-        Back
-      </button>
+      <div className="watch-header__top">
+        <button type="button" className="watch-back" onClick={goBack}>
+          <ArrowLeft size={15} />
+          Back
+        </button>
+        {actions}
+      </div>
 
       <div className="watch-header__main">
         {posterUrl && (

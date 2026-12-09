@@ -140,15 +140,17 @@ const TVDetails = () => {
               rating={series.rating}
               genres={genres}
               tagline={series.tagline}
+              actions={
+                <ServerSwitcher
+                  providers={providers}
+                  value={providerId}
+                  onChange={setProviderId}
+                />
+              }
             />
             <WatchCard title="Overview">
               <ExpandableText text={series.overview || "No overview available."} />
             </WatchCard>
-            <ServerSwitcher
-              providers={providers}
-              value={providerId}
-              onChange={setProviderId}
-            />
             <EpisodePanel
               seasons={seasons}
               selectedSeason={selectedSeason}

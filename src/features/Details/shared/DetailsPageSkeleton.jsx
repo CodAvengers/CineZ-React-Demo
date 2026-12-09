@@ -14,7 +14,10 @@ const DetailsPageSkeleton = () => {
         }
         info={
           <div className="watch-header" aria-busy="true">
-            <Skeleton style={{ height: 28, width: 72, borderRadius: 999 }} />
+            <div className="watch-header__top">
+              <Skeleton style={{ height: 28, width: 72, borderRadius: 999 }} />
+              <Skeleton style={{ height: 28, width: 120, borderRadius: 999 }} />
+            </div>
             <div className="watch-header__main">
               <Skeleton className="watch-header__poster" />
               <div className="watch-header__text">

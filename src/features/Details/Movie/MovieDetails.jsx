@@ -86,15 +86,17 @@ const MovieDetails = () => {
               rating={movie.rating}
               genres={genres}
               tagline={movie.tagline}
+              actions={
+                <ServerSwitcher
+                  providers={providers}
+                  value={providerId}
+                  onChange={setProviderId}
+                />
+              }
             />
             <WatchCard title="Overview">
               <ExpandableText text={movie.overview || "No overview available."} />
             </WatchCard>
-            <ServerSwitcher
-              providers={providers}
-              value={providerId}
-              onChange={setProviderId}
-            />
             <FactList
               items={[
                 { label: "Director", value: movie.director },
